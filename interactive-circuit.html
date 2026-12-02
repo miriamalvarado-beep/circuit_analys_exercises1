@@ -1,0 +1,102 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive Circuit</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #eef3f6; color: #193040; font: 1rem/1.5 system-ui, sans-serif }
+main { max-width: 1050px; margin: auto; padding: clamp(16px, 5vw, 48px) }
+h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.15 }
+p { margin: .6rem 0 1.2rem }
+form { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem }
+label { display: block; font-weight: 650; margin-bottom: .25rem }
+input, button { font: inherit; padding: .65rem .85rem; border-radius: 8px }
+input { width: min(100%, 19rem); border: 1px solid #728a98 }
+button { background: #075b60; color: white; border: 1px solid #075b60; font-weight: 650; cursor: pointer }
+button:hover { background: #06494d }
+:focus-visible { outline: 3px solid #007c87; outline-offset: 3px }
+#result { min-height: 1.5em; margin: .6rem 0 1rem; font-weight: 650; color: #075b60 }
+.diagram { background: white; border: 1px solid #cddbe2; border-radius: 16px; padding: clamp(4px, 2vw, 20px); overflow-x: auto }
+svg { display: block; width: 100%; min-width: 520px; height: auto }
+</style>
+</head>
+<body>
+<main>
+  <h1>Interactive Circuit</h1>
+  <p>Enter your student ID to find the value of R₄ for your circuit.</p>
+  <form id="circuit-form">
+    <div>
+      <label for="student-id">Student ID</label>
+      <input id="student-id" type="text" required autocomplete="off" spellcheck="false" placeholder="e.g. A01234567">
+    </div>
+    <button type="submit">Calculate R₄</button>
+  </form>
+  <p id="result" role="status"></p>
+  <noscript><p>Enable JavaScript to calculate R₄.</p></noscript>
+  <div class="diagram" tabindex="0" role="region" aria-label="Circuit diagram">
+    <svg viewBox="0 0 890 430" role="img" aria-labelledby="title description">
+      <title id="title">Resistive DC circuit</title>
+      <desc id="description">A 5 V source feeds R1, 30 ohms, connected to the left node. R2, 45 ohms, connects the left node to the bottom rail, with v x positive at the top. R3, 54 ohms, and V1 connect the left and right nodes in parallel. V1 is positive at the left. A quarter-amp upward current source and R4 connect the right node to the bottom rail. The value of R4 appears above the diagram after you enter your ID.</desc>
+      <g fill="none" stroke="#243944" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M125 270V200H166L178 184L194 216L210 184L226 216L242 184L258 216L270 200H335
+                 M335 200H382L394 184L410 216L426 184L442 216L458 184L474 216L486 200H545
+                 M335 200V75H400 M470 75H545V200
+                 M335 200V247L351 259L319 275L351 291L319 307L351 323L319 339L335 351V400
+                 M545 200V270 M545 340V400
+                 M545 200H740V247L756 259L724 275L756 291L724 307L756 323L724 339L740 351V400
+                 M125 340V400H740"/>
+        <circle cx="435" cy="75" r="35"/>
+        <circle cx="125" cy="305" r="35"/>
+        <circle cx="545" cy="305" r="35"/>
+        <path d="M411 75H425 M418 68V82 M445 75H459 M118 293H132 M125 286V300 M118 318H132 M545 327V284"/>
+        <path d="M538 296L545 284L552 296Z" fill="#243944"/>
+      </g>
+      <g fill="#243944">
+        <circle cx="335" cy="200" r="6"/><circle cx="545" cy="200" r="6"/>
+        <circle cx="335" cy="400" r="6"/><circle cx="545" cy="400" r="6"/>
+      </g>
+      <g fill="#193040" font-size="23">
+        <text x="435" y="28" text-anchor="middle">V₁</text>
+        <text x="218" y="165" text-anchor="middle">R₁ = 30 Ω</text>
+        <text x="436" y="165" text-anchor="middle">R₃ = 54 Ω</text>
+        <text x="82" y="313" text-anchor="end">V₂ = 5 V</text>
+        <text x="302" y="313" text-anchor="end">R₂ = 45 Ω</text>
+        <text x="374" y="273">+</text><text x="374" y="310">vₓ</text><text x="374" y="342">−</text>
+        <text x="590" y="313">i = ¼ A</text>
+        <text id="r4-label" x="765" y="313" fill="#075b60" font-weight="700">R₄ = ?</text>
+      </g>
+    </svg>
+  </div>
+</main>
+<script>
+const form = document.getElementById("circuit-form");
+const studentId = document.getElementById("student-id");
+const resistorLabel = document.getElementById("r4-label");
+const result = document.getElementById("result");
+
+// Use the final two digits to assign a resistance from 10 to 109 ohms.
+const baseResistance = 10;
+
+studentId.addEventListener("input", () => {
+  studentId.setCustomValidity("");
+  resistorLabel.textContent = "R₄ = ?";
+  result.textContent = "";
+});
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const digits = studentId.value.trim().match(/^[a-z]*\d*(\d{2})$/i);
+  if (!digits) {
+    studentId.setCustomValidity("Enter at least two digits. A letter prefix is allowed.");
+    studentId.reportValidity();
+    return;
+  }
+
+  const resistance = baseResistance + Number(digits[1]);
+  resistorLabel.textContent = `R₄ = ${resistance} Ω`;
+  result.textContent = `Your assigned resistance is R₄ = ${resistance} Ω.`;
+});
+</script>
+</body>
+</html>
