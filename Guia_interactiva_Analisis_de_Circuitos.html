@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de análisis de circuitos</title>
+<style>
+:root{font-family:system-ui,"Segoe UI",sans-serif;color:#182a2a;background:#f5f6ef;--ink:#182a2a;--pine:#11463d;--teal:#167566;--muted:#475b57;--edge:#cbd7cb;--paper:#fff;--accent:#dbf3e7;--reference:#9b451f}
+*{box-sizing:border-box}
+body{margin:0}
+button,select,input{font:inherit}
+button,select{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #9b451f;outline-offset:3px}
+header{color:white;background:var(--pine);padding:22px max(18px,calc((100% - 1250px)/2))}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand h1{font-size:clamp(1.34rem,3.4vw,2.4rem);margin:0;letter-spacing:-.035em;line-height:1.05}
+header p{margin:.7rem 0 0;color:#dcf1ea}
+button{border:1px solid var(--edge);border-radius:8px;padding:.57rem .8rem;background:white;color:var(--pine);font-weight:650;min-height:44px}
+#language{background:transparent;border-color:#a6d3c3;color:white;flex-shrink:0}
+.shell{max-width:1290px;margin:0 auto;padding:22px 18px 40px;display:grid;gap:18px;grid-template-columns:minmax(200px,245px) minmax(0,1fr)}
+nav{display:grid;align-content:start;gap:6px}
+nav h2{margin:0 0 5px;color:var(--pine);font-size:1rem}
+.topic{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}
+.topic[aria-current=true]{background:var(--accent);border-color:var(--teal)}
+.topic small{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+main{min-width:0}
+.toolbar{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.toolbar label{display:grid;gap:5px;color:var(--muted);font-weight:650;flex:1;min-width:0}
+select{max-width:100%;width:100%;padding:.6rem .3rem;color:var(--ink);border:1px solid var(--edge);border-radius:8px;background:white}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.figure,.question,.solution{background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.figure{position:sticky;top:12px}
+.figure h2{font-size:1.24rem;line-height:1.2;margin:0;color:var(--pine)}
+.figure p{color:var(--muted);font-size:.86rem;margin:.6rem 0 0}
+svg{width:100%;height:auto;display:block;background:#f7faf6;border:1px solid #e2ebe2;border-radius:10px;margin-top:14px}
+svg path,svg circle:not(.hit){fill:none;stroke:#143d37;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+svg circle.junction{fill:#143d37}
+svg circle.terminal{fill:#fff}
+svg text{font-size:15.5px;fill:#15352d;font-weight:600}
+svg .arrow{stroke:var(--reference)}
+svg .ref{fill:var(--reference)}
+svg marker path{stroke:var(--reference);fill:var(--reference)}
+svg .hit{fill:#3a9d84;fill-opacity:.10;stroke:#237c67;stroke-width:1.6;cursor:pointer}
+svg .hit:hover,svg .hit.chosen{fill:#54c5a8;fill-opacity:.47;stroke-width:2.5}
+.questions{display:grid;gap:12px}
+.question h3{font-size:1rem;margin:0 0 12px;line-height:1.35}
+.question h3 span{color:var(--teal);display:block;font-size:.8rem;margin-bottom:5px}
+.choice{display:flex;align-items:center;gap:8px;margin:6px 0;padding:8px 9px;min-height:44px;width:100%;text-align:left;color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.choice[aria-pressed=true]{background:var(--accent);border-color:var(--teal);box-shadow:inset 3px 0 var(--teal)}
+.answer{display:flex;align-items:center;gap:8px}
+.answer input{border:1px solid #8fa79d;border-radius:8px;padding:.6rem;width:100%;min-width:0}
+.tolerance,.pick-help{color:var(--muted);font-size:.83rem;margin:7px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.check{background:var(--pine);color:white;border-color:var(--pine)}
+.feedback,.hint{padding:9px 11px;border-radius:8px;margin:9px 0 0;font-size:.92rem}
+.feedback:empty,.hint:empty{display:none}
+.feedback.good{background:#e1f3e6;color:#164c36}
+.feedback.bad{background:#fff0e4;color:#76350c}
+.hint{background:#edf3ee;color:var(--pine)}
+.solution{margin-top:14px}
+.solution summary{cursor:pointer;color:var(--pine);font-weight:700}
+.solution li{margin:.48rem 0}
+.mobile-topics{display:none}
+@media(max-width:1040px){.shell{grid-template-columns:195px minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.figure{position:static}.figure svg{max-width:560px;margin-inline:auto}}
+@media(max-width:620px){.shell{display:block;padding-top:14px}.shell nav{display:none}.mobile-topics{display:grid;gap:6px;margin-bottom:12px;font-weight:650;color:var(--muted)}.toolbar label{flex-basis:70%}.brand h1{max-width:60%}header{padding:17px 14px}.figure,.question,.solution{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><h1 id="title"></h1><button id="language" type="button">Español / English</button></div><p id="subtitle"></p></header>
+<div class="shell"><nav id="topics"></nav><main id="main"></main></div>
+<script>
+'use strict';
+const L=(es,en)=>[es,en];
+const opt=(es,en,fe,fn)=>[L(es,en),L(fe,fn)];
+const same=(s,es,en)=>opt(s,s,es,en);
+const mc=(es,en,choices,why,hint,kind='mc')=>({p:L(es,en),choices,why,hint,kind});
+const num=(es,en,value,unit,why,hint)=>({p:L(es,en),value,unit,why,hint,kind:'num'});
+const topics=[L('Análisis de mallas','Mesh analysis'),L('Análisis nodal','Nodal analysis'),L('Transformación de fuentes','Source transformations'),L('Thévenin y Norton','Thévenin and Norton'),L('Serie y paralelo','Series and parallel'),L('Puente de Wheatstone','Wheatstone bridge'),L('Divisores','Voltage and current dividers')];
+const bank=topics.map(()=>[]);
+const add=(t,title,origin,figure,qs,steps)=>bank[t].push({title,origin,figure,qs,steps});
+const line=(x,y,X,Y)=>`<path d="M${x} ${y}L${X} ${Y}"/>`;
+const label=(x,y,s,anchor='middle',cls='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${s}</text>`;
+const dot=(x,y,s,dx=0,dy=-12,port=false)=>`<circle cx="${x}" cy="${y}" r="4" ${port?'class="terminal"':'class="junction"'}/>`+label(x+dx,y+dy,s);
+const wire=(...p)=>p.slice(1).map(([x,y],i)=>line(...p[i],x,y)).join('');
+function part(x,y,X,Y,type,s,dir=1){
+ const vertical=x===X, m=(x+X)/2,n=(y+Y)/2, span=vertical?Y-y:X-x;
+ const resistor='<path d="M-25 0l5 -7 8 14 8 -14 8 14 8 -14 8 14 5 -7"/>';
+ const shell=type==='dep'?'<path d="M-19 0L0 -15 19 0 0 15Z"/>':'<circle r="17"/>';
+ const polarity=vertical?`<g transform="rotate(-90)">${label(0,-6,dir===1?'+':'−')}${label(0,14,dir===1?'−':'+')}</g>`:label(-8,5,dir===1?'+':'−')+label(8,5,dir===1?'−':'+');
+ const arrow=`<path d="M${-10*dir} 0h${20*dir}m${-5*dir} -4l${5*dir} 4 ${-5*dir} 4"/>`;
+ const k=type==='r'?25:type==='dep'?19:17;
+ return `<g transform="translate(${m} ${n}) rotate(${vertical?90:0})">${line(-span/2,0,-k,0)}${line(k,0,span/2,0)}${type==='r'?resistor:shell+(type==='v'?polarity:arrow)}</g>`+
+ (vertical?label(m+23,n+5,s,'start'):label(m,n-17,s));
+}
+const R=(x,y,X,Y,r)=>part(x,y,X,Y,'r',r+' Ω');
+const V=(x,y,X,Y,v,dir)=>part(x,y,X,Y,'v',v+' V',dir);
+const I=(x,y,X,Y,i,dir)=>part(x,y,X,Y,'i',i+' A',dir);
+const gnd=(x,y)=>wire([x,y],[x,y+12])+line(x-12,y+12,x+12,y+12)+line(x-8,y+17,x+8,y+17)+line(x-4,y+22,x+4,y+22);
+const arrow=(x,y,X,Y,s,dx=0,dy=-7)=>`<path class="arrow" d="M${x} ${y}L${X} ${Y}" marker-end="url(#arrow)"/>`+label((x+X)/2+dx,(y+Y)/2+dy,s,'middle','ref');
+const meshLoop=(x,y,s)=>`<path class="arrow" d="M${x-17} ${y+10}a20 20 0 1 1 34 0" marker-end="url(#arrow)"/>`+label(x,y+28,s,'middle','ref');
+const pickDot=(x,y,id)=>`<circle class="hit" data-pick="${id}" cx="${x}" cy="${y}" r="17"/>`;
+const p=(es,en)=>L(es,en);
+const nfmt=(n)=>Number(n.toFixed(5)).toString();
+for(const [a,b,c,v,w] of [[6,10,4,24,0],[14,10,10,12,5]]){
+ const det=(a+c)*(b+c)-c*c, i1=((b+c)*v-c*w)/det, i2=(c*v-(a+c)*w)/det;
+ add(0,p(w?'Dos fuentes con terminal positivo arriba':'Dos mallas y una resistencia compartida',w?'Two sources with positive terminals on top':'Two meshes and a shared resistor'),
+ p(w?'Variante de Actividad en clase, ejercicio 1':'Variante de Análisis de Mallas, ejercicio 1',w?'Variant of Actividad en clase, exercise 1':'Variant of Análisis de Mallas, exercise 1'),
+ ()=>V(65,48,65,205,v)+R(65,48,240,48,a)+R(240,48,415,48,b)+R(240,48,240,205,c)+(w?V(415,48,415,205,w):line(415,48,415,205))+line(65,205,415,205)+dot(240,48,'')+dot(240,205,'')+meshLoop(158,112,'I₁')+meshLoop(335,112,'I₂'),
+ [mc('¿Qué sentido tienen I₁ e I₂ en el dibujo?','What directions do I₁ and I₂ have in the diagram?',[
+ opt('Ambas horarias','Both clockwise'),
+ opt('Ambas antihorarias','Both counterclockwise','Sigue las puntas de flecha en el lado derecho de cada arco.','Follow the arrowheads on the right side of each arc.'),
+ opt('I₁ horaria, I₂ antihoraria','I₁ clockwise, I₂ counterclockwise','La flecha de I₂ desciende por la derecha.','The I₂ arrow moves down on the right.'),
+ opt('I₁ antihoraria, I₂ horaria','I₁ counterclockwise, I₂ clockwise','La flecha de I₁ desciende por la derecha.','The I₁ arrow moves down on the right.')],p('Ambas referencias son horarias.','Both references are clockwise.'),p('Sigue la punta de cada flecha.','Follow each arrowhead.')),
+ mc('Al recorrer la malla 1 en sentido horario, ¿qué término representa la caída en la resistencia compartida?','When traversing mesh 1 clockwise, which term gives the drop across the shared resistor?',[
+ same(c+'(I₁ − I₂)'),same(c+'(I₂ − I₁)','Ese término mide la caída con referencia ascendente, la de la malla 2.','That term measures the drop in the upward direction for mesh 2.'),same(c+'(I₁ + I₂)','Las dos corrientes de malla se oponen en la rama común.','The mesh currents oppose each other in the shared branch.'),same(c+'I₁','La segunda malla también atraviesa esa resistencia.','The second mesh also traverses this resistor.')],p('I₁ baja por la rama común e I₂ sube.','I₁ goes down the shared branch and I₂ goes up.'),p('Dibuja las dos corrientes sobre la rama central.','Trace both currents on the center branch.')),
+ mc('¿Cuál es la ecuación de la malla 1 en sentido horario?','Which equation describes clockwise traversal of mesh 1?',[
+ same(`${a+c}I₁ − ${c}I₂ = ${v}`),same(`${a+c}I₁ + ${c}I₂ = ${v}`,'I₂ resta en la resistencia compartida.','I₂ is subtracted in the shared resistor.'),same(`${a+c}I₁ − ${c}I₂ = −${v}`,'La fuente izquierda se cruza de − a +, por lo que aporta una elevación.','The left source is crossed from − to +, giving a rise.'),same(`${a}I₁ − ${c}I₂ = ${v}`,'Falta la caída producida por I₁ en la resistencia compartida.','The drop due to I₁ in the shared resistor is missing.')],p('Las dos caídas suman la elevación de la fuente izquierda.','The two drops sum to the rise across the left source.'),p('Suma la caída del resistor superior izquierdo y la de la rama central.','Add the drop across the upper left resistor and the center branch.')),
+ num('Calcula I₂ con la referencia mostrada.','Find I₂ using the shown reference.',i2,'A',p(`Al resolver ambas ecuaciones se obtiene I₂ = ${nfmt(i2)} A.`,`Solving both equations gives I₂ = ${nfmt(i2)} A.`),p('En la malla 2 subes por la resistencia central.','In mesh 2 you go up through the center resistor.'))],
+ [p(`Escribe la KVL en la malla 1 como (${a} + ${c})I₁ − ${c}I₂ = ${v}.`,`Write KVL for mesh 1 as (${a} + ${c})I₁ − ${c}I₂ = ${v}.`),
+ p(`Escribe la KVL en la malla 2 como −${c}I₁ + (${b} + ${c})I₂ = ${-w}.`,`Write KVL for mesh 2 as −${c}I₁ + (${b} + ${c})I₂ = ${-w}.`),
+ p(`Resuelve el sistema. I₁ = ${nfmt(i1)} A e I₂ = ${nfmt(i2)} A.`,`Solve the system. I₁ = ${nfmt(i1)} A and I₂ = ${nfmt(i2)} A.`)]);
+}
+add(0,p('Supermalla con fuente compartida','Supermesh with a shared source'),p('Variante de Análisis de Mallas, ejercicios con fuente de corriente','Variant of current-source exercises in Análisis de Mallas'),
+ ()=>V(65,48,65,205,20)+R(65,48,240,48,4)+R(240,48,415,48,6)+I(240,48,240,205,1,-1)+line(415,48,415,205)+line(65,205,415,205)+dot(240,48,'')+dot(240,205,'')+meshLoop(158,116,'I₁')+meshLoop(334,116,'I₂'),
+ [mc('¿Qué restricción impone la fuente de 1 A hacia arriba?','What constraint is imposed by the upward 1 A source?',[
+ same('I₂ − I₁ = 1 A'),same('I₁ − I₂ = 1 A','El sentido de I₁ en la rama común es hacia abajo.','I₁ goes downward in the shared branch.'),same('I₁ + I₂ = 1 A','Las dos referencias son opuestas en la rama común.','The two references oppose each other in the shared branch.'),same('I₂ = 1 A','La rama la recorren ambas mallas.','Both meshes traverse the branch.')],p('En la rama común I₂ apunta hacia arriba e I₁ hacia abajo.','In the shared branch I₂ points up and I₁ points down.'),p('Proyecta cada corriente sobre la flecha de la fuente.','Compare each mesh direction to the source arrow.')),
+ mc('¿Cuál es la KVL del perímetro exterior en sentido horario?','Which KVL equation applies to the clockwise outer loop?',[
+ same('4I₁ + 6I₂ = 20'),same('4I₁ − 6I₂ = 20','En la parte superior ambas corrientes van en el sentido del recorrido exterior.','Both currents follow the traversal along the top.'),same('10I₁ = 20','El resistor de 6 Ω pertenece a la segunda malla.','The 6 Ω resistor belongs to the second mesh.'),same('4I₁ + 6I₂ = 21','La fuente de 1 A no aporta 1 V al perímetro.','A 1 A source does not add 1 V to the perimeter.')],p('La supermalla recorre las dos resistencias superiores y la fuente de 20 V.','The supermesh traverses both top resistors and the 20 V source.'),p('Traza el perímetro sin cruzar la rama central.','Trace the outside loop without crossing the center branch.')),
+ num('Determina I₁.','Find I₁.',1.4,'A',p('Al sustituir I₂ = I₁ + 1 A se obtiene I₁ = 1.4 A.','Substituting I₂ = I₁ + 1 A gives I₁ = 1.4 A.'),p('Despeja I₂ en la restricción.','Solve for I₂ in the constraint.'))],
+ [p('Aplica KVL por el perímetro y obtén 4I₁ + 6I₂ = 20.','Apply KVL around the perimeter to obtain 4I₁ + 6I₂ = 20.'),p('Como I₂ − I₁ = 1, sustituye 4I₁ + 6(I₁ + 1) = 20.','Since I₂ − I₁ = 1, substitute 4I₁ + 6(I₁ + 1) = 20.'),p('Obtén I₁ = 1.4 A e I₂ = 2.4 A.','Find I₁ = 1.4 A and I₂ = 2.4 A.')]);
+
+const nodePick=(ref)=>mc(ref?'Selecciona el nodo de referencia del circuito.':'Selecciona el nodo asociado a V_A.',ref?'Select the reference node.':'Select the node associated with V_A.',[
+ opt(ref?'Nodo inferior ⏚':'Nodo A',ref?'Bottom node ⏚':'Node A'),
+ opt(ref?'Nodo A':'Nodo B',ref?'Node A':'Node B',ref?'A está por encima del conductor marcado con tierra.':'B corresponde a V_B, el voltaje del lado derecho.',ref?'A is above the conductor marked with ground.':'B corresponds to V_B on the right.'),
+ opt(ref?'Nodo B':'Nodo inferior ⏚',ref?'Node B':'Bottom node ⏚',ref?'B se mide con respecto al conductor de tierra.':'El nodo inferior está fijado en 0 V.',ref?'B is measured relative to the ground conductor.':'The bottom node is set to 0 V.')],
+ ref?p('El símbolo de tierra fija 0 V en todo el conductor inferior.','The ground symbol sets the entire bottom conductor to 0 V.'):p('V_A es el potencial en A con respecto a tierra.','V_A is the potential at A relative to ground.'),
+ p('Sigue los conductores y localiza las etiquetas del circuito.','Follow the conductors and locate the diagram labels.'),'pick');
+const nodes=(middle,left,right,ref,end=415)=>middle+left+right+line(60,202,end,202)+dot(145,55,'A')+dot(335,55,'B')+gnd(240,202)+pickDot(145,55,ref?1:0)+pickDot(335,55,ref?2:1)+pickDot(240,202,ref?0:2);
+add(1,p('Corriente de A hacia B','Current from A to B'),p('Variante de Tarea divisores_nodal, circuito de dos nodos','Variant of the two-node circuit in Tarea divisores_nodal'),
+ ()=>nodes(R(145,55,335,55,5)+arrow(196,77,280,77,'I_AB',0,19),
+ wire([60,55],[145,55])+I(60,55,60,202,8,-1)+R(145,55,145,202,4),
+ wire([335,55],[415,55])+R(335,55,335,202,5)+I(415,55,415,202,2,1),true),
+ [nodePick(true),
+ mc('Si I_AB va de A hacia B, ¿qué expresión la representa?','If I_AB points from A to B, which expression represents it?',[
+ same('(V_A − V_B)/5'),same('(V_B − V_A)/5','Esa expresión corresponde a la referencia de B hacia A. Resta el voltaje del nodo de llegada al del nodo de salida.','That expression uses the B-to-A reference. Subtract the destination voltage from the starting voltage.'),same('V_A/5','El extremo B del resistor está a V_B.','The B end of the resistor is at V_B.'),same('5(V_A − V_B)','Para obtener corriente divide la tensión entre la resistencia.','Divide the voltage by the resistance to get current.')],p('Se resta el voltaje de llegada al de salida.','Subtract the destination voltage from the starting voltage.'),p('Coloca primero el nodo donde comienza la flecha.','Put the node where the arrow starts first.')),
+ mc('Con salidas por resistores en el lado izquierdo, ¿cuál es la KCL de A?','With outgoing resistor currents on the left, which KCL equation applies at A?',[
+ same('V_A/4 + (V_A − V_B)/5 = 8'),same('V_A/4 + (V_B − V_A)/5 = 8','El segundo término representa corriente entrante a A.','The second term represents current entering A.'),same('V_A/4 + (V_A − V_B)/5 = −8','La fuente de 8 A entra a A.','The 8 A source enters node A.'),same('V_A/4 + (V_A − V_B)/5 = 6','La fuente de 2 A está conectada a B.','The 2 A source is connected to B.')],p('Las corrientes salientes por resistores suman los 8 A que entran.','Outgoing resistor currents sum to the incoming 8 A.'),p('Cuenta solo ramas que tocan A.','Count only branches connected to A.')),
+ num('Calcula V_B.','Find V_B.',5,'V',p('La KCL de B da V_A = 2V_B + 10 y el sistema da V_B = 5 V.','KCL at B gives V_A = 2V_B + 10 and the system gives V_B = 5 V.'),p('En B usa V_B/5 + (V_B − V_A)/5 + 2 = 0.','At B use V_B/5 + (V_B − V_A)/5 + 2 = 0.'))],
+ [p('Escribe la KCL en A como V_A/4 + (V_A − V_B)/5 = 8.','Write KCL at A as V_A/4 + (V_A − V_B)/5 = 8.'),p('En B, V_B/5 + (V_B − V_A)/5 + 2 = 0, así que V_A = 2V_B + 10.','At B, V_B/5 + (V_B − V_A)/5 + 2 = 0, so V_A = 2V_B + 10.'),p('Sustituye en la ecuación de A. 14V_B = 70 y V_B = 5 V.','Substitute in the equation at A. 14V_B = 70 and V_B = 5 V.')]);
+add(1,p('Supernodo entre A y B','Supernode between A and B'),p('Variante de Tarea divisores_nodal, ejercicio con fuente entre nodos','Variant of the floating-source exercise in Tarea divisores_nodal'),
+ ()=>nodes(V(145,55,335,55,6),line(60,55,145,55)+I(60,55,60,202,3,-1)+R(145,55,145,202,4),R(335,55,335,202,8),false,335),
+ [nodePick(false),
+ mc('¿Qué ecuación impone la polaridad de la fuente de 6 V?','Which equation follows from the polarity of the 6 V source?',[
+ same('V_A − V_B = 6 V'),same('V_B − V_A = 6 V','El terminal positivo está en A.','The positive terminal is at A.'),same('V_A = 6 V','B no es la referencia de tierra.','B is not the ground reference.'),same('V_A + V_B = 6 V','La tensión de la fuente es una diferencia de potencial.','The source voltage is a potential difference.')],p('El terminal positivo A está 6 V por encima de B.','Positive terminal A is 6 V above B.'),p('Lee el signo + antes del −.','Read the + terminal before the − terminal.')),
+ num('Calcula V_A.','Find V_A.',10,'V',p('La KCL del supernodo es V_A/4 + V_B/8 = 3 A. Al sustituir V_B = V_A − 6 V, resulta V_A = 10 V.','Supernode KCL is V_A/4 + V_B/8 = 3 A. Substituting V_B = V_A − 6 V gives V_A = 10 V.'),p('Incluye solo las ramas que cruzan el límite del supernodo.','Include only branches crossing the supernode boundary.'))],
+ [p('Encierra A, B y la fuente de 6 V en el supernodo.','Enclose A, B, and the 6 V source in the supernode.'),p('Aplica KCL al perímetro. V_A/4 + V_B/8 = 3.','Apply KCL at the boundary. V_A/4 + V_B/8 = 3.'),p('Sustituye V_B = V_A − 6. Resulta 3V_A = 30, por lo que V_A = 10 V y V_B = 4 V.','Substitute V_B = V_A − 6. This gives 3V_A = 30, so V_A = 10 V and V_B = 4 V.')]);
+add(1,p('Fuente de corriente dependiente','Dependent current source'),p('Variante de Individual Written Work, ejercicio 1','Variant of Individual Written Work, exercise 1'),
+ ()=>line(65,52,240,52)+R(240,52,405,52,10)+part(65,52,65,205,'dep','(0.05 S)Vₒ',-1)+R(240,52,240,205,10)+V(405,52,405,205,15,-1)+line(65,205,405,205)+dot(240,52,'Vₒ')+dot(240,205,'')+gnd(240,205),
+ [mc('Con corrientes por resistores saliendo de Vₒ, ¿cuál es la KCL?','With resistor currents referenced out of Vₒ, which KCL equation applies?',[
+ same('Vₒ/10 + (Vₒ + 15)/10 = 0.05Vₒ'),same('Vₒ/10 + (Vₒ − 15)/10 = 0.05Vₒ','La fuente de 15 V tiene el positivo a tierra, así que su nodo superior está a −15 V.','The 15 V source has its positive terminal grounded, so the top node is at −15 V.'),same('Vₒ/10 + (Vₒ + 15)/10 = −0.05Vₒ','La flecha de referencia de la fuente dependiente entra a Vₒ.','The dependent source reference arrow enters Vₒ.'),same('Vₒ/10 + (Vₒ + 15)/10 = 0.05','El valor de corriente depende de Vₒ.','The source current depends on Vₒ.')],p('La fuente entra con referencia ascendente y el nodo derecho vale −15 V.','The source has an upward reference and the right node is at −15 V.'),p('Identifica primero el potencial del terminal superior derecho.','First identify the potential of the upper right terminal.')),
+ num('Calcula Vₒ respecto a tierra.','Find Vₒ relative to ground.',-10,'V',p('De 0.15Vₒ = −1.5 se obtiene Vₒ = −10 V.','From 0.15Vₒ = −1.5 we obtain Vₒ = −10 V.'),p('Agrupa todos los términos en Vₒ.','Collect all terms in Vₒ.'))],
+ [p('La fuente independiente fija el nodo derecho a −15 V.','The independent source sets the right node to −15 V.'),p('Escribe Vₒ/10 + (Vₒ − (−15))/10 = 0.05Vₒ.','Write Vₒ/10 + (Vₒ − (−15))/10 = 0.05Vₒ.'),p('Simplifica a 0.15Vₒ = −1.5 y obtén Vₒ = −10 V. La fuente dependiente tiene −0.5 A respecto de su flecha.','Simplify to 0.15Vₒ = −1.5 and find Vₒ = −10 V. The dependent source current is −0.5 A relative to its arrow.')]);
+
+for(const [current,source,r,reverse] of [[true,3,5,false],[false,24,6,false],[true,2,8,true]]){
+ const eq=current?source*r:source/r, signed=reverse?-eq:eq;
+ const title=current?(reverse?p('Norton a Thévenin con flecha descendente','Norton to Thévenin with downward arrow'):p('De fuente de corriente a fuente de voltaje','Current source to voltage source')):p('De fuente de voltaje a fuente de corriente','Voltage source to current source');
+ add(2,title,p('Subred inspirada en Source transformation_Thevenin_Norton_exercises','Subnetwork inspired by Source transformation_Thevenin_Norton_exercises'),
+ ()=>current?I(90,52,90,199,source,reverse?1:-1)+R(260,52,260,199,r)+line(90,52,418,52)+line(90,199,418,199)+dot(260,52,'')+dot(260,199,'')+dot(418,52,'a',18,5,true)+dot(418,199,'b',18,5,true):
+ V(90,52,90,199,source)+R(90,52,280,52,r)+line(280,52,418,52)+line(90,199,418,199)+dot(90,52,'c',0,-12)+dot(418,52,'a',18,5,true)+dot(418,199,'b',18,5,true),
+ [mc('¿Qué propiedad de la conexión permite transformar este bloque?', 'What connection property allows this block to be transformed?',current?[
+ opt('La fuente de corriente y el resistor comparten a y b','The current source and resistor share a and b'),
+ opt('La fuente de corriente y el resistor comparten un solo nodo','The current source and resistor share just one node','Sigue los cables superior e inferior. Los elementos comparten dos nodos.','Follow the top and bottom wires. The components share two nodes.'),
+ opt('Basta con que la fuente tenga un resistor en serie','A series resistor is sufficient for the current source','La transformación de esta fuente de corriente requiere una resistencia en paralelo.','Transforming this current source requires a parallel resistance.'),
+ opt('Se requiere una carga entre a y b','A load across a and b is required','El bloque puede transformarse con el puerto abierto o con una carga externa.','The block can be transformed with an open port or with an external load.')]:[
+ opt('La fuente de voltaje y el resistor comparten c, sin derivaciones','The voltage source and resistor share c, with no branch'),
+ opt('La fuente de voltaje y el resistor comparten a y b','The voltage source and resistor share a and b','La fuente y el resistor comparten solo c.','The source and resistor share only c.'),
+ opt('El nodo c debe tener una rama adicional','Node c must have an extra branch','Una rama adicional en c interrumpe la conexión estrictamente en serie.','An extra branch at c breaks the strict series connection.'),
+ opt('Se requiere un corto entre a y b','A short across a and b is required','La transformación conserva la relación del puerto para cualquier carga externa.','The transformation preserves the port relationship for any external load.')],
+ current?p('Compartir los dos nodos hace que la fuente y el resistor estén en paralelo.','Sharing both nodes puts the source and resistor in parallel.'):p('Sin derivaciones en c, ambos elementos están en serie.','With no branch at c, the two components are in series.'),
+ p('Compara los nodos de ambos componentes.','Compare the nodes of both components.')),
+ mc('¿Entre qué terminales externos se conserva la equivalencia?','Across which external terminals is equivalence preserved?',[
+ same('a–b'),same('a–a','Una sola terminal no define la tensión del puerto.','One terminal does not define the port voltage.'),same('b–b','El puerto requiere dos nodos distintos.','The port requires two distinct nodes.'),opt('Terminales internos del símbolo de fuente solamente','Internal terminals of the source symbol only','La equivalencia se observa desde los terminales externos del bloque completo.','Equivalence is seen from the external terminals of the entire block.')],p('El puerto del bloque lo forman a y b.','The block port is formed by a and b.'),p('Localiza los dos círculos abiertos.','Find the two open circles.')),
+ mc('¿Cómo se conecta la resistencia en el equivalente y qué referencia tiene la fuente?', 'How is the resistor connected in the equivalent, and what is the source reference?',[
+ opt(current?`Serie, terminal positivo hacia ${reverse?'b':'a'}`:'Paralelo, flecha de b a a',current?`Series, positive terminal toward ${reverse?'b':'a'}`:'Parallel, arrow from b to a'),
+ opt(current?`Serie, terminal positivo hacia ${reverse?'a':'b'}`:'Paralelo, flecha de a a b',current?`Series, positive terminal toward ${reverse?'a':'b'}`:'Parallel, arrow from a to b','Con esa polaridad o flecha se invierte el signo de V_ab en circuito abierto.','That polarity or arrow reverses the open-circuit V_ab sign.'),
+ opt(current?'Paralelo, con fuente ideal de voltaje':'Serie, con fuente ideal de corriente',current?'Parallel, with an ideal voltage source':'Series, with an ideal current source','Esa conexión cambia el comportamiento del puerto.','That connection changes the port behavior.'),
+ opt('Se elimina la resistencia','Remove the resistor','Conserva el valor de la resistencia para preservar la relación de voltaje y corriente del puerto.','Keep the resistance value to preserve the port voltage–current relationship.')],
+ current?p('La resistencia queda en serie y el positivo apunta al nodo al que llegaba la flecha.','The resistor is in series and the positive terminal faces the node the arrow pointed toward.'):p('La resistencia queda en paralelo y la flecha apunta hacia a.','The resistor is in parallel and the arrow points toward a.'),p('Comprueba el signo del voltaje de a respecto a b en circuito abierto.','Check the sign of the open-circuit voltage at a relative to b.')),
+ num(current?'Calcula el voltaje equivalente V_ab = V_a − V_b.':'Calcula la corriente de la fuente equivalente con referencia de b hacia a.',current?'Find the equivalent voltage V_ab = V_a − V_b.':'Find the equivalent source current referenced from b to a.',signed,current?'V':'A',
+ p(`El valor con esa referencia es ${signed} ${current?'V':'A'}.`,`The value in that reference is ${signed} ${current?'V':'A'}.`),p(current?'Multiplica la magnitud de corriente por la resistencia y comprueba el signo.':'Divide el voltaje de la fuente entre la resistencia.',current?'Multiply the current magnitude by the resistance and check the sign.':'Divide the source voltage by the resistance.'))],
+ [p(current?'La fuente y la resistencia comparten ambos nodos, a y b.':'La fuente y la resistencia se conectan por c, que no tiene derivaciones.',current?'The source and resistor share both nodes, a and b.':'The source and resistor meet at c, which has no branches.'),
+ p(current?`En circuito abierto la corriente circula por el resistor. V_ab = ${reverse?'−':''}${source} × ${r} = ${signed} V.`:`Calcula I_N = ${source}/${r} = ${eq} A hacia a.`,current?`At open circuit, current flows through the resistor. V_ab = ${reverse?'−':''}${source} × ${r} = ${signed} V.`:`Compute I_N = ${source}/${r} = ${eq} A toward a.`),
+ p(current?`Conecta la fuente de ${eq} V en serie con ${r} Ω y el positivo hacia ${reverse?'b':'a'}.`:`Conecta la fuente de ${eq} A de b a a en paralelo con ${r} Ω.`,current?`Connect the ${eq} V source in series with ${r} Ω, with positive toward ${reverse?'b':'a'}.`:`Connect the ${eq} A source from b to a in parallel with ${r} Ω.`)]);
+}
+
+add(3,p('Equivalente visto desde la carga','Equivalent seen from the load'),p('Variante del equivalente con divisor de Source transformation_Thevenin_Norton_exercises','Voltage-divider equivalent inspired by Source transformation_Thevenin_Norton_exercises'),
+ ()=>V(65,50,65,205,18)+R(65,50,235,50,6)+R(235,50,235,205,12)+line(235,50,385,50)+line(65,205,385,205)+R(385,50,385,205,9)+label(410,150,'R_L','start','ref')+dot(235,50,'')+dot(235,205,'')+dot(385,50,'a',0,-13,true)+dot(385,205,'b',0,22,true),
+ [mc('Para medir V_ab en circuito abierto, ¿qué resistencia se retira?', 'To measure open-circuit V_ab, which resistor is removed?',[
+ same('R_L = 9 Ω'),same('12 Ω','La resistencia de 12 Ω pertenece a la red que quieres sustituir.','The 12 Ω resistor belongs to the network being replaced.'),same('6 Ω','La resistencia de 6 Ω forma parte del circuito de alimentación.','The 6 Ω resistor is part of the supply network.'),opt('Todas','All','Solo se retira la carga conectada al puerto a–b.','Only the load connected across port a–b is removed.')],p('R_L es la carga externa conectada a a–b.','R_L is the external load across a–b.'),p('Busca el elemento con la etiqueta de carga.','Look for the element labeled as the load.')),
+ num('Calcula V_OC = V_a − V_b con la carga retirada.','Find V_OC = V_a − V_b with the load removed.',12,'V',p('El divisor conserva 12/18 de los 18 V de alimentación.','The divider keeps 12/18 of the 18 V supply.'),p('Con la carga retirada quedan 6 Ω y 12 Ω en serie con la fuente.','With the load removed, 6 Ω and 12 Ω remain in series with the source.')),
+ num('Calcula I_SC por un corto ideal de a hacia b, en lugar de R_L.','Find I_SC through an ideal short from a to b replacing R_L.',3,'A',p('El corto anula la tensión en 12 Ω y deja 18 V en 6 Ω.','The short bypasses the 12 Ω resistor and leaves 18 V across 6 Ω.'),p('Determina qué resistor queda puenteado por el cable.','Determine which resistor is bypassed by the wire.')),
+ num('Calcula R_Th vista desde a–b.','Find R_Th seen from a–b.',4,'Ω',p('Con la fuente en corto, 6 Ω y 12 Ω comparten a y b.','With the source shorted, 6 Ω and 12 Ω share a and b.'),p('También puedes usar V_OC/I_SC.','You can also use V_OC/I_SC.'))],
+ [p('Retira R_L. La red restante produce V_OC = 18 × 12/(6 + 12) = 12 V.','Remove R_L. The remaining network gives V_OC = 18 × 12/(6 + 12) = 12 V.'),
+ p('Reemplaza R_L por un cable. La rama de 12 Ω queda a 0 V e I_SC = 18/6 = 3 A de a hacia b.','Replace R_L with a wire. The 12 Ω branch has 0 V and I_SC = 18/6 = 3 A from a to b.'),
+ p('Con la carga retirada y la fuente de 18 V en corto, R_Th = 6 ∥ 12 = 4 Ω. Norton tiene una fuente de 3 A de b hacia a en paralelo con 4 Ω.','With the load removed and the 18 V source shorted, R_Th = 6 ∥ 12 = 4 Ω. Norton has a 3 A source from b to a in parallel with 4 Ω.')]);
+
+add(3,p('Desactivación de dos fuentes independientes','Turning off two independent sources'),p('Variante de la topología de Individual Written Work, ejercicio 2','Topology variant of Individual Written Work, exercise 2'),
+ ()=>V(65,50,65,205,20)+R(65,50,220,50,10)+R(220,50,220,205,15)+I(360,50,360,205,1,1)+line(220,50,444,50)+line(65,205,444,205)+[220,360].map(x=>dot(x,50,'')+dot(x,205,'')).join('')+dot(444,50,'a',16,5,true)+dot(444,205,'b',16,5,true),
+ [mc('Para hallar R_Th, ¿cómo se desactivan las fuentes ideales independientes?','To find R_Th, how are the independent ideal sources turned off?',[
+ opt('20 V → corto, 1 A → abierto','20 V → short, 1 A → open'),
+ opt('20 V → abierto, 1 A → corto','20 V → open, 1 A → short','Un corto fija 0 V y un abierto fija 0 A.','A short enforces 0 V and an open enforces 0 A.'),
+ opt('Ambas → corto','Both → short','La rama de 1 A debe conducir 0 A al desactivar esa fuente.','The 1 A branch must carry 0 A when the source is turned off.'),
+ opt('Ambas → abierto','Both → open','Para mantener 0 V entre terminales de la fuente de voltaje, usa un corto.','Use a short to enforce 0 V across the voltage source.')],p('Una fuente ideal de 0 V es un corto y una de 0 A es un abierto.','An ideal 0 V source is a short and an ideal 0 A source is an open.'),p('Pon cada valor de fuente en cero conservando su restricción ideal.','Set each source value to zero while preserving its ideal constraint.')),
+ num('Calcula R_Th vista desde a–b.','Find R_Th seen from a–b.',6,'Ω',p('La red desactivada tiene 10 Ω y 15 Ω en paralelo.','The deactivated network has 10 Ω and 15 Ω in parallel.'),p('Identifica los dos nodos de cada resistencia después de sustituir las fuentes.','Identify the two nodes of each resistor after replacing the sources.')),
+ num('Calcula I_SC con referencia de a hacia b por el conductor externo.','Find I_SC referenced from a to b through the external short.',1,'A',p('Los 2 A de la izquierda se reparten en 1 A hacia la fuente y 1 A hacia el corto.','The 2 A from the left split into 1 A through the source and 1 A through the short.'),p('Con V_ab = 0, calcula la corriente por 10 Ω y resta la corriente de la fuente de 1 A.','With V_ab = 0, find the current through 10 Ω and subtract the 1 A source current.'))],
+ [p('Desactiva las fuentes para hallar R_Th = 10 ∥ 15 = 6 Ω.','Turn off the sources to obtain R_Th = 10 ∥ 15 = 6 Ω.'),
+ p('Reactiva ambas fuentes y cortocircuita el puerto. Por 15 Ω pasan 0 A y el resistor de 10 Ω entrega 2 A a a. La fuente de corriente extrae 1 A, de modo que I_SC = 1 A.','Turn both sources back on and short the port. The 15 Ω resistor carries 0 A and the 10 Ω resistor supplies 2 A to a. The current source draws 1 A, so I_SC = 1 A.'),
+ p('El voltaje de circuito abierto es I_SC R_Th = 6 V.','The open-circuit voltage is I_SC R_Th = 6 V.')]);
+
+add(3,p('Resistencia equivalente por fuente de prueba','Equivalent resistance using a test source'),p('Variante con puerto y fuente dependiente de Source transformation_Thevenin_Norton_exercises','Port and dependent-source variant of Source transformation_Thevenin_Norton_exercises'),
+ ()=>part(95,50,95,205,'dep','(0.05 S)V_ab',-1)+R(270,50,270,205,10)+line(95,50,412,50)+line(95,205,412,205)+dot(270,50,'')+dot(270,205,'')+dot(412,50,'a (+)',29,5,true)+dot(412,205,'b (−)',29,5,true)+arrow(466,29,426,29,'Iₚ',0,-8),
+ [mc('La red solo tiene una fuente dependiente. ¿Cómo se obtiene R_Th?', 'The network has only a dependent source. How can R_Th be found?',[
+ opt('Mantenerla activa y aplicar una fuente de prueba en a–b','Keep it active and apply a test source across a–b'),
+ opt('Abrir la fuente dependiente y medir la resistencia','Open the dependent source and measure the resistance','La fuente debe responder a la tensión que impone la prueba.','The source must respond to the voltage imposed by the test.'),
+ opt('Calcular 0 V / 0 A','Compute 0 V / 0 A','El cociente 0/0 no determina una resistencia.','The ratio 0/0 does not determine a resistance.'),
+ opt('Cortocircuitar la fuente dependiente antes de medir','Short the dependent source before measuring','Un corto cambia la relación entre el voltaje y la corriente en el puerto.','A short changes the port voltage–current relationship.')],p('La excitación de prueba permite medir la relación V_ab/Iₚ conservando la fuente controlada.','A test excitation gives V_ab/Iₚ while retaining the controlled source.'),p('¿Aparece algún voltaje o corriente distintos de cero si el puerto no recibe excitación?','Is there any nonzero voltage or current without port excitation?')),
+ num('Aplica 1 V de a respecto a b. Calcula Iₚ entrando por a desde la fuente de prueba.','Apply 1 V at a relative to b. Find Iₚ entering at a from the test source.',0.05,'A',p('En a ya entran 0.05 A desde la rama dependiente y salen 0.10 A por el resistor.','At a, 0.05 A already enters from the dependent branch and 0.10 A leaves through the resistor.'),p('Combina 1/10 A hacia abajo con 0.05 A hacia arriba.','Combine 1/10 A downward with 0.05 A upward.')),
+ num('Determina R_Th.','Find R_Th.',20,'Ω',p('R_Th = 1 V / 0.05 A = 20 Ω.','R_Th = 1 V / 0.05 A = 20 Ω.'),p('Usa la corriente que entra al puerto.','Use the current entering the port.'))],
+ [p('Conecta una fuente ideal de 1 V con positivo en a y negativo en b.','Connect an ideal 1 V source with positive at a and negative at b.'),
+ p('Aplica KCL en a. Iₚ + 0.05(1) = 1/10, así que Iₚ = 0.05 A.','Apply KCL at a. Iₚ + 0.05(1) = 1/10, so Iₚ = 0.05 A.'),
+ p('Divide V_ab/Iₚ = 20 Ω. Sin fuente de prueba, V_OC e I_SC valen cero.','Divide V_ab/Iₚ = 20 Ω. With the test source removed, V_OC and I_SC are both zero.')]);
+
+for(const [a,b,c,layout] of [[8,3,6,0],[5,12,6,1],[4,8,8,2]]){
+ const parallel=b*c/(b+c), total=a+parallel;
+ const equation=`R_eq = ${a} + (${b} × ${c})/(${b} + ${c})`;
+ add(4,[p('Primera reducción de una red mixta','First reduction of a mixed network'),p('Mismos nodos, distinta orientación','Same nodes, different orientation'),p('Detecta el nodo con derivación','Find the branching node')][layout],
+ p('Variante de la red mixta de Tarea divisores_nodal','Mixed-network variant of Tarea divisores_nodal'),
+ ()=>layout===1?
+ R(55,60,240,60,a)+R(240,60,240,205,b)+R(240,60,422,60,c)+wire([422,60],[422,205],[55,205])+dot(55,60,'a',-15,4,true)+dot(55,205,'b',-15,4,true)+dot(240,60,'X')+dot(240,205,'Y',0,23)+label(145,83,'R₁','middle','ref')+label(227,140,'R₂','end','ref')+label(328,83,'R₃','middle','ref'):
+ (layout===0?R(55,60,230,60,a)+line(230,60,412,60)+line(55,205,412,205):line(55,60,412,60)+R(55,205,230,205,a)+line(230,205,412,205))+
+ R(230,60,230,205,b)+R(412,60,412,205,c)+label(143,layout===0?84:229,'R₁','middle','ref')+dot(55,60,'a',-15,4,true)+dot(55,205,'b',-15,4,true)+dot(230,60,'X')+dot(230,205,'Y',0,23)+label(217,145,'R₂','end','ref')+label(399,145,'R₃','end','ref'),
+ [mc('Etiqueta R₁ como el resistor junto al puerto en la rama izquierda. ¿Qué par puedes combinar primero?', 'Call the resistor near the port in the left branch R₁. Which pair can you combine first?',[
+ same('R₂ ∥ R₃'),same('R₁ + R₂','El nodo común también conecta la rama de R₃.','The shared node also connects the R₃ branch.'),same('R₂ + R₃','Los resistores comparten los mismos dos nodos.','The two resistors share the same two nodes.'),same('R₁ ∥ R₃','R₁ termina en un nodo del puerto distinto del extremo correspondiente de R₃.','R₁ ends at a port node different from the matching end of R₃.')],p('R₂ y R₃ tienen un terminal en X y el otro en Y.','R₂ and R₃ each have one terminal at X and the other at Y.'),p('Sigue los cables de cada extremo antes de clasificar el par.','Trace the wires from each end before classifying the pair.')),
+ num('Calcula la resistencia equivalente entre a y b.','Find the equivalent resistance between a and b.',total,'Ω',p(equation+' = '+total+' Ω.',equation+' = '+total+' Ω.'),p('Suma R₁ al equivalente en paralelo.','Add R₁ to the parallel equivalent.'))],
+ [p('Marca X e Y a lo largo de sus cables continuos. Los dos resistores conectados entre ellos están en paralelo.','Trace X and Y along the uninterrupted wires. The two resistors connected between them are in parallel.'),
+ p(`El paralelo vale (${b} × ${c})/(${b} + ${c}) = ${parallel} Ω.`,`The parallel combination is (${b} × ${c})/(${b} + ${c}) = ${parallel} Ω.`),
+ p(`En la red reducida, suma ${a} Ω en serie y obtén ${total} Ω.`,`In the reduced network, add ${a} Ω in series to obtain ${total} Ω.`)]);
+}
+const wheat=(a,b,c,d,v)=>V(50,43,50,212,v)+line(50,43,358,43)+line(50,212,358,212)+R(180,43,180,123,a)+R(180,123,180,212,b)+R(358,43,358,123,c)+
+ (typeof d==='number'?R(358,123,358,212,d):part(358,123,358,212,'r',d))+
+ dot(180,43,'P')+dot(180,212,'N',0,21)+dot(180,123,'',0,0,true)+dot(358,123,'',0,0,true)+label(167,127,'A (+)','end')+label(345,127,'B (−)','end');
+add(5,p('Terminales y equilibrio del puente','Bridge terminals and balance'),p('Ejercicio original de Wheatstone','Original Wheatstone exercise'),()=>wheat(100,200,150,'Rₓ',12),
+ [mc('¿Dónde se conecta la alimentación y dónde se mide V_AB en circuito abierto?','Where is the supply connected and where is open-circuit V_AB measured?',[
+ opt('Alimentación P–N, salida A–B','Supply P–N, output A–B'),
+ opt('Alimentación A–B, salida P–N','Supply A–B, output P–N','En el esquema la fuente se conecta a los extremos comunes P y N.','The source is connected to the common rails P and N.'),
+ opt('Alimentación P–A, salida A–B','Supply P–A, output A–B','P y A delimitan solo el brazo superior izquierdo.','P and A span only the upper left arm.'),
+ opt('Alimentación P–N, salida A–N','Supply P–N, output A–N','A–N mide una sola rama inferior. La salida compara los dos puntos medios.','A–N measures only one lower arm. The output compares the two midpoints.')],p('P y N alimentan ambas ramas. A y B son los puntos medios.','P and N power both branches. A and B are the midpoints.'),p('Sigue los cables desde los terminales de la fuente.','Trace the wires from the source terminals.')),
+ num('¿Cuánto debe valer Rₓ para que V_AB = 0 V?','What must Rₓ be for V_AB = 0 V?',300,'Ω',p('Con 300 Ω los dos divisores producen 8 V respecto de N.','With 300 Ω both dividers produce 8 V relative to N.'),p('Iguala 200/(100 + 200) a Rₓ/(150 + Rₓ).','Set 200/(100 + 200) equal to Rₓ/(150 + Rₓ).'))],
+ [p('Con la salida en circuito abierto, analiza cada rama como un divisor independiente. Los brazos son P–A, A–N, P–B y B–N.','With the output open, analyze each leg as an independent divider. The arms are P–A, A–N, P–B, and B–N.'),
+ p('Para equilibrar el puente, iguala 12 × 200/300 a 12 × Rₓ/(150 + Rₓ).','To balance the bridge, set 12 × 200/300 equal to 12 × Rₓ/(150 + Rₓ).'),
+ p('Al multiplicar en cruz, 200 × 150 = 100Rₓ. Por lo tanto, Rₓ = 300 Ω.','Cross-multiply to obtain 200 × 150 = 100Rₓ. Therefore Rₓ = 300 Ω.')]);
+
+for(const [sensor,a,b,c,d,v] of [[false,100,300,300,100,8],[true,1000,1000,1000,1500,10]]){
+ const left=v*b/(a+b), right=v*d/(c+d), out=left-right;
+ add(5,sensor?p('Sensor resistivo en el brazo inferior derecho','Resistive sensor in the lower right arm'):p('Signo de la tensión diferencial','Differential voltage sign'),p('Ejercicio original de Wheatstone','Original Wheatstone exercise'),
+ ()=>wheat(a,b,c,d,v)+(sensor?label(383,189,'Rₛ','start','ref'):''),
+ [mc(sensor?'La salida está en circuito abierto. Si aumenta Rₛ, ¿cómo cambia V_AB = V_A − V_B?':'Con la salida en circuito abierto, ¿qué signo tiene V_AB = V_A − V_B?',sensor?'The output is open. If Rₛ increases, how does V_AB = V_A − V_B change?':'With the output open, what is the sign of V_AB = V_A − V_B?',sensor?[
+ opt('Disminuye','It decreases'),opt('Aumenta','It increases','Al aumentar Rₛ aumenta V_B. Ese voltaje se resta en V_AB.','Increasing Rₛ raises V_B. That voltage is subtracted in V_AB.'),
+ opt('Se mantiene fijo en 0 V','It stays at 0 V','Solo hay equilibrio si los dos puntos medios tienen el mismo potencial.','Balance holds only when the midpoints have the same potential.'),
+ opt('Se vuelve igual a la alimentación','It becomes equal to the supply voltage','A y B son puntos medios de divisores; la salida es su diferencia.','A and B are divider midpoints; the output is their difference.')]:[
+ opt('Positivo','Positive'),opt('Negativo','Negative','Ese signo corresponde a V_B − V_A. A está a mayor potencial.','That sign corresponds to V_B − V_A. A is at higher potential.'),
+ opt('Cero','Zero','Las fracciones de tensión de los divisores son distintas.','The divider voltage fractions differ.'),
+ opt('Indeterminado','Undetermined','La alimentación y las cuatro resistencias fijan ambos voltajes.','The supply and all four resistors determine both voltages.')],
+ sensor?p('V_B aumenta mientras V_A se mantiene fijo.','V_B increases while V_A stays fixed.'):p('V_A = 6 V y V_B = 2 V respecto de N.','V_A = 6 V and V_B = 2 V relative to N.'),
+ p('Calcula o compara los voltajes de cada divisor respecto a N.','Compute or compare the divider voltages relative to N.')),
+ num('Calcula V_AB con las resistencias que aparecen en el esquema.','Calculate V_AB using the resistor values shown.',out,'V',p(`V_AB = ${left} − ${right} = ${out} V.`,`V_AB = ${left} − ${right} = ${out} V.`),p('En cada lado el numerador del divisor lleva la resistencia inferior.','For each leg, place the lower resistance in the divider numerator.'))],
+ [p('Sin carga de salida, no circula corriente entre A y B. Calcula cada punto medio respecto a N.','With no output load, no current flows between A and B. Compute each midpoint relative to N.'),
+ p(`V_A = ${v} × ${b}/(${a} + ${b}) = ${left} V y V_B = ${v} × ${d}/(${c} + ${d}) = ${right} V.`,`V_A = ${v} × ${b}/(${a} + ${b}) = ${left} V and V_B = ${v} × ${d}/(${c} + ${d}) = ${right} V.`),
+ p(`Resta V_B de V_A. V_AB = ${out} V.${sensor?' Si Rₛ crece, la fracción Rₛ/(1000 + Rₛ) crece y V_AB disminuye.':''}`,`Subtract V_B from V_A. V_AB = ${out} V.${sensor?' If Rₛ grows, the fraction Rₛ/(1000 + Rₛ) grows and V_AB decreases.':''}`)]);
+}
+
+add(6,p('Divisor de voltaje sin carga','Unloaded voltage divider'),p('Variante de Tarea divisores_nodal','Variant of Tarea divisores_nodal'),
+ ()=>V(75,50,75,205,18)+R(75,50,240,50,6)+R(240,50,240,205,3)+line(75,205,240,205)+line(240,50,385,50)+line(240,205,385,205)+dot(240,50,'')+dot(240,205,'')+dot(385,50,'a (+)',26,5,true)+dot(385,205,'b (−)',26,5,true),
+ [mc('¿Con qué fracción se obtiene V_ab a partir de 18 V?', 'Which fraction gives V_ab from 18 V?',[
+ same('3/(6 + 3)'),same('6/(6 + 3)','Esa fracción corresponde a la caída en 6 Ω.','That fraction gives the drop across 6 Ω.'),same('3/6','El denominador debe incluir toda la resistencia en serie.','The denominator must include the full series resistance.'),same('−3/(6 + 3)','La polaridad de salida es positiva en el nodo superior.','The output is referenced positive at the top node.')],p('Ambos resistores llevan la misma corriente. La caída solicitada se mide sobre 3 Ω.','Both resistors carry the same current. The requested drop is across 3 Ω.'),p('Parte de I = 18/(6 + 3) y usa la ley de Ohm.','Start with I = 18/(6 + 3) and apply Ohm’s law.')),
+ num('Calcula V_ab = V_a − V_b.','Find V_ab = V_a − V_b.',6,'V',p('Multiplica 18 V por 3/9.','Multiply 18 V by 3/9.'),p('Los terminales a–b están abiertos.','Terminals a–b are open.'))],
+ [p('La corriente en serie es 18/(6 + 3) = 2 A.','The series current is 18/(6 + 3) = 2 A.'),p('Multiplica esa corriente por la resistencia inferior. Así se obtiene V_ab = 18 × 3/(6 + 3) = 6 V.','Multiply that current by the lower resistance. This gives V_ab = 18 × 3/(6 + 3) = 6 V.')]);
+
+add(6,p('Divisor de corriente en dos ramas','Two-branch current divider'),p('Variante de las ramas en paralelo de Tarea divisores_nodal','Parallel-branch variant of Tarea divisores_nodal'),
+ ()=>I(65,48,65,205,9,-1)+R(230,48,230,205,4)+R(400,48,400,205,8)+line(65,48,400,48)+line(65,205,400,205)+dot(230,48,'')+dot(230,205,'')+arrow(203,74,203,174,'I₄',-16,0),
+ [mc('Para obtener I₄ hacia abajo, ¿qué fracción multiplica a 9 A?', 'Which fraction multiplies 9 A to give downward I₄?',[
+ same('8/(4 + 8)'),same('4/(4 + 8)','Con dos ramas, usa la resistencia de la otra rama en el numerador.','With two branches, use the other branch resistance in the numerator.'),same('8/4','La fracción debe sumar 1 con la fracción de la otra rama.','The fraction must add to 1 with the other branch’s fraction.'),same('−8/(4 + 8)','La fuente inyecta corriente en el nodo superior y la referencia de I₄ sale hacia abajo.','The source injects current into the top node, and I₄ is referenced outward and down.')],p('Por voltaje común, las corrientes son proporcionales a las conductancias.','With a common voltage, currents are proportional to conductances.'),p('Escribe la fracción (1/4)/(1/4 + 1/8) y simplifica.','Write (1/4)/(1/4 + 1/8) and simplify.')),
+ num('Calcula I₄.','Find I₄.',6,'A',p('Dos tercios de 9 A circulan por 4 Ω.','Two-thirds of 9 A flows through 4 Ω.'),p('La menor resistencia conduce más corriente.','The smaller resistance carries more current.'))],
+ [p('Ambas ramas tienen el mismo voltaje. KCL da 9 = V/4 + V/8.','Both branches share the same voltage. KCL gives 9 = V/4 + V/8.'),p('Entonces I₄ = 9 × (1/4)/(1/4 + 1/8) = 9 × 8/(4 + 8) = 6 A.','Thus I₄ = 9 × (1/4)/(1/4 + 1/8) = 9 × 8/(4 + 8) = 6 A.')]);
+
+add(6,p('Divisor de voltaje con carga','Loaded voltage divider'),p('Variante de la topología del ejercicio 1 de Tarea divisores_nodal','Topology variant of exercise 1 in Tarea divisores_nodal'),
+ ()=>V(65,50,65,205,20)+R(65,50,230,50,8)+R(230,50,230,205,12)+R(393,50,393,205,6)+line(230,50,393,50)+line(65,205,393,205)+dot(230,50,'A (+)')+dot(230,205,'B (−)',0,22)+label(420,151,'R_L','start','ref'),
+ [mc('Con R_L conectada, ¿qué resistencia se usa como brazo inferior del divisor?', 'With R_L connected, what resistance forms the lower divider arm?',[
+ same('12 Ω ∥ 6 Ω = 4 Ω'),same('12 Ω','12 Ω sería el brazo inferior si retiras la carga.','12 Ω would be the lower arm with the load removed.'),same('12 Ω + 6 Ω = 18 Ω','Ambas resistencias comparten los dos nodos A y B.','Both resistors share nodes A and B.'),same('6 Ω','La resistencia de 12 Ω sigue conectada entre los mismos nodos que R_L.','The 12 Ω resistor is still connected across the same nodes as R_L.')],p('La carga está en paralelo con el resistor inferior de 12 Ω.','The load is in parallel with the lower 12 Ω resistor.'),p('Sigue los cables de ambos extremos de R_L.','Trace the wires at both ends of R_L.')),
+ num('Calcula V_AB con la carga conectada.','Find V_AB with the load connected.',20/3,'V',p('V_AB = 20 × 4/(8 + 4) ≈ 6.66667 V.','V_AB = 20 × 4/(8 + 4) ≈ 6.66667 V.'),p('Reduce primero las dos ramas en paralelo.','First reduce the two parallel branches.'))],
+ [p('Reduce 12 Ω ∥ 6 Ω a 4 Ω.','Reduce 12 Ω ∥ 6 Ω to 4 Ω.'),p('La resistencia total en serie es 8 + 4 = 12 Ω.','The total series resistance is 8 + 4 = 12 Ω.'),p('V_AB = 20 × 4/12 ≈ 6.66667 V con el positivo en A.','V_AB = 20 × 4/12 ≈ 6.66667 V with positive at A.')]);
+const ui={
+ title:p('Guía de análisis de circuitos','Circuit analysis study guide'),
+ subtitle:p('Circuitos resistivos de corriente continua · Práctica con intentos ilimitados','DC resistive circuits · Practice with unlimited attempts'),
+ topics:p('Temas','Topics'),exercise:p('Ejercicio','Exercise'),reset:p('Reiniciar ejercicio','Reset exercise'),
+ check:p('Comprobar','Check'),hint:p('Ver pista','Show hint'),hide:p('Ocultar pista','Hide hint'),
+ solution:p('Ver solución paso a paso','View step-by-step solution'),question:p('Pregunta','Question'),
+ diagram:p('Diagrama de','Diagram for'),units:p('Respuesta en','Answer in'),
+ tolerance:p('Tolerancia de redondeo','Rounding tolerance'),
+ pick:p('Selecciona un nodo en el diagrama o usa los botones de esta pregunta.','Select a node in the diagram or use this question’s buttons.'),
+ correct:p('Correcto.','Correct.'),incorrect:p('Revisa tu respuesta.','Review your answer.'),
+ choose:p('Selecciona una opción.','Select an option.'),
+ enter:p('Ingresa un número en la unidad indicada. Puedes usar punto o coma decimal.','Enter a number in the indicated unit. You can use a decimal point or comma.'),
+ tryNum:p('Revisa el cálculo, el signo y la unidad. Usa la pista si necesitas un primer paso.','Check the calculation, sign, and unit. Use the hint for a first step.'),
+ sign:p('La magnitud coincide. Revisa el signo con la referencia del diagrama.','The magnitude matches. Check the sign against the diagram reference.'),
+ generic:p('Revisa los nodos y las referencias del diagrama.','Review the nodes and references in the diagram.'),
+ completed:p('preguntas resueltas','questions solved')
+};
+const state=bank.map(topic=>topic.map(fresh));
+function fresh(ex){
+ return {open:false,questions:ex.qs.map(()=>({choice:null,input:'',status:null,hint:false,solved:false}))};
+}
+let lang=0,topic=0,exercise=0;
+const recent=bank.map(()=>0);
+const $=(id)=>document.getElementById(id);
+const t=(pair)=>pair[lang];
+const active=()=>bank[topic][exercise];
+const progress=()=>state[topic][exercise];
+const escapeHTML=(s)=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function topicLinks(){
+ const nav=$('topics');
+ nav.setAttribute('aria-label',t(ui.topics));
+ nav.innerHTML='<h2>'+t(ui.topics)+'</h2>'+topics.map((item,i)=>{
+  const count=state[i].flatMap(ex=>ex.questions).filter(q=>q.solved).length;
+  const total=bank[i].reduce((sum,ex)=>sum+ex.qs.length,0);
+  return `<button class="topic" type="button" data-topic="${i}" aria-current="${i===topic}"><span>${t(item)}</span><small aria-label="${count} / ${total} ${t(ui.completed)}">${count}/${total}</small></button>`;
+ }).join('');
+}
+function feedback(index){
+ const q=active().qs[index], s=progress().questions[index];
+ const el=$('feedback-'+index);
+ const selected=s.choice===null?null:q.choices?.[s.choice];
+ const reason={
+  good:()=>t(ui.correct)+' '+t(q.why),
+  bad:()=>t(ui.incorrect)+' '+(q.kind==='num'?t(ui.tryNum):t(selected?.[1]??ui.generic)??t(ui.generic)),
+  sign:()=>t(ui.sign), empty:()=>t(q.kind==='num'?ui.enter:ui.choose)
+ };
+ el.textContent=s.status?reason[s.status]():'';
+ el.className='feedback '+(s.status==='good'?'good':'bad');
+}
+function setSelection(index,id){
+ const s=progress().questions[index];
+ s.choice=id;s.status=null;
+ document.querySelectorAll(`[data-choice][data-q="${index}"]`).forEach(button=>button.setAttribute('aria-pressed',Number(button.dataset.choice)===id));
+ if(active().qs[index].kind==='pick'){
+  document.querySelectorAll('[data-pick]').forEach(dot=>dot.classList.toggle('chosen',Number(dot.dataset.pick)===id));
+ }
+ feedback(index);
+}
+function tolerance(value){
+ return Math.max(0.000001,Math.abs(value)*0.005);
+}
+function check(index){
+ const q=active().qs[index], s=progress().questions[index];
+ if(q.kind==='num'){
+  const raw=s.input.trim().replace('−','-').replace(',','.');
+  const valid=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw);
+  const v=Number(raw), tol=tolerance(q.value);
+  s.status=!valid||!Number.isFinite(v)?'empty':Math.abs(v-q.value)<=tol?'good':Math.abs(v+q.value)<=tol?'sign':'bad';
+ }else{
+  s.status=s.choice===null?'empty':s.choice===0?'good':'bad';
+ }
+ if(s.status==='good'&&!s.solved){s.solved=true;topicLinks();}
+ feedback(index);
+}
+function showHint(index){
+ const s=progress().questions[index];
+ $('hint-'+index).textContent=s.hint?t(active().qs[index].hint):'';
+ const b=$('hint-button-'+index);
+ b.textContent=t(s.hint?ui.hide:ui.hint);
+ b.setAttribute('aria-expanded',s.hint);
+}
+function question(q,i){
+ const s=progress().questions[i];
+ const title=`<h3 id="prompt-${i}"><span>${t(ui.question)} ${i+1}</span>${t(q.p)}</h3>`;
+ const offset=(topic+exercise*2+i+1)%4;
+ const options=q.choices?.map((_,n)=>(n+offset)%q.choices.length).map(id=>
+  `<button class="choice" type="button" data-choice="${id}" data-q="${i}" aria-pressed="${s.choice===id}">${t(q.choices[id][0])}</button>`).join('');
+ const answer=q.kind==='num'?
+ `<label class="answer"><input type="text" inputmode="decimal" autocomplete="off" data-number="${i}" value="${escapeHTML(s.input)}" aria-labelledby="prompt-${i} units-${i}" aria-describedby="tol-${i}"><span id="units-${i}" aria-label="${t(ui.units)} ${q.unit}">${q.unit}</span></label><p class="tolerance" id="tol-${i}">${t(ui.tolerance)} ±${lang?'0.5':'0,5'} %</p>`:
+ `<div role="group" aria-labelledby="prompt-${i}">${q.kind==='pick'?'<p class="pick-help">'+t(ui.pick)+'</p>':''}${options}</div>`;
+ return `<section class="question" aria-labelledby="prompt-${i}">${title}${answer}<div class="actions">
+ <button class="check" type="button" data-check="${i}">${t(ui.check)}</button>
+ <button type="button" data-hint="${i}" id="hint-button-${i}" aria-controls="hint-${i}"></button></div>
+ <p class="hint" id="hint-${i}" role="status"></p><p class="feedback" id="feedback-${i}" role="status"></p></section>`;
+}
+function render(){
+ document.documentElement.lang=lang?'en':'es';
+ document.title=t(ui.title);
+ $('title').textContent=t(ui.title);
+ $('subtitle').textContent=t(ui.subtitle);
+ topicLinks();
+ const ex=active();
+ const arrowhead='<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9 Z"/></marker></defs>';
+ $('main').innerHTML=`
+ <label class="mobile-topics">${t(ui.topics)}<select id="mobile-topic">${topics.map((item,i)=>`<option value="${i}" ${i===topic?'selected':''}>${t(item)}</option>`).join('')}</select></label>
+ <div class="toolbar"><label>${t(ui.exercise)}<select id="exercise">${bank[topic].map((e,i)=>`<option value="${i}" ${i===exercise?'selected':''}>${i+1}. ${t(e.title)}</option>`).join('')}</select></label>
+ <button id="reset" type="button">${t(ui.reset)}</button></div>
+ <div class="grid">
+ <section class="figure"><h2>${t(ex.title)}</h2><svg viewBox="18 5 467 240" role="img" aria-labelledby="svg-title"><title id="svg-title">${t(ui.diagram)} ${t(ex.title)}</title>${arrowhead}${ex.figure()}</svg><p>${t(ex.origin)}</p></section>
+ <div class="questions">${ex.qs.map(question).join('')}</div></div>
+ <details class="solution" id="solution" ${progress().open?'open':''}><summary>${t(ui.solution)}</summary>
+ <ol>${ex.steps.map(s=>'<li>'+t(s)+'</li>').join('')}</ol></details>`;
+ ex.qs.forEach((q,i)=>{
+  feedback(i);showHint(i);
+  if(q.kind==='pick'){
+   document.querySelectorAll('[data-pick]').forEach(dot=>dot.classList.toggle('chosen',Number(dot.dataset.pick)===progress().questions[i].choice));
+  }
+ });
+ $('solution').ontoggle=()=>{progress().open=$('solution').open;};
+}
+function move(i){
+ topic=i;exercise=recent[topic];render();
+}
+$('language').onclick=()=>{lang=1-lang;render();};
+$('topics').onclick=(event)=>{
+ const node=event.target.closest('[data-topic]');
+ if(node){move(Number(node.dataset.topic));document.querySelector('[data-topic="'+topic+'"]').focus();}
+};
+$('main').onchange=(event)=>{
+ if(event.target.id==='exercise'){
+  exercise=Number(event.target.value);recent[topic]=exercise;render();$('exercise').focus();
+ }else if(event.target.id==='mobile-topic'){
+  move(Number(event.target.value));$('mobile-topic').focus();
+ }
+};
+$('main').onclick=(event)=>{
+ const hit=event.target.closest('[data-pick]');
+ const button=event.target.closest('button');
+ if(hit){
+  setSelection(active().qs.findIndex(q=>q.kind==='pick'),Number(hit.dataset.pick));
+ }else if(button?.id==='reset'){
+  state[topic][exercise]=fresh(active());render();$('reset').focus();
+ }else if(button?.dataset.choice!==undefined){
+  setSelection(Number(button.dataset.q),Number(button.dataset.choice));
+ }else if(button?.dataset.check!==undefined){
+  check(Number(button.dataset.check));
+ }else if(button?.dataset.hint!==undefined){
+  const i=Number(button.dataset.hint);
+  progress().questions[i].hint=!progress().questions[i].hint;showHint(i);
+ }
+};
+$('main').oninput=(event)=>{
+ if(event.target.dataset.number!==undefined){
+  const i=Number(event.target.dataset.number), s=progress().questions[i];
+  s.input=event.target.value;s.status=null;feedback(i);
+ }
+};
+$('main').onkeydown=(event)=>{
+ if(event.key==='Enter'&&event.target.dataset.number!==undefined){event.preventDefault();check(Number(event.target.dataset.number));}
+};
+render();
+
+</script>
+</body>
+</html>
